@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f0e7">
+  <meta name="description" content="Интерактивный миниатюрный луг, где объёмные строчные буквы пасутся и собираются в слова.">
+  <title>Буквенный луг</title>
+  <link rel="icon" type="image/png" href="./src/assets/interface/launcher.png">
+  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/storybook.css">
+</head>
+<body>
+  <svg class="paint-defs" aria-hidden="true" focusable="false"><defs id="paint-symbols"></defs></svg>
+  <main id="scene" aria-label="Интерактивный 3D-луг с пасущимися строчными буквами"></main>
+  <p id="scene-help" class="sr-only">
+    Коснись буквы, чтобы выбрать её и увидеть реакцию. Касания нескольких букв подряд собирают группу для переноса.
+    Повторное касание снимает выбор. Потяни пустое поле, чтобы повернуть камеру. Два пальца или колесо меняют масштаб.
+    Кнопка «Добавить букву» открывает полку алфавита. Коснись буквы на полке, чтобы поставить её на луг.
+    Камешки соединяют круги занятий. Коснись круга или перенеси в него букву.
+    Домик или клавиша H зовут жильца. Можно перенести гостя на крыльцо, а зрителя посадить на скамейку.
+    Мяч или клавиша B зовут на площадку. Клавиша 5 зовёт на горку, 6 в песочницу, 7 на качели.
+    Красный почтовый ящик или клавиша M открывают выбор открытки. Перетащи открытку адресату или коснись сначала открытки, затем буквы в кольце.
+    Стрелки влево и вправо выбирают букву, Ctrl+A выбирает все. Клавиши 1–4 меняют движение, R поворачивает, D копирует,
+    P закрепляет или освобождает, Delete удаляет, Ctrl+Z отменяет, пробел приостанавливает анимацию. Escape возвращает взятую открытку или снимает выбор.
+  </p>
+
+  <svg class="mail-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="mail-ball-art" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="19" fill="#f8d186" stroke="#694f39" stroke-width="2"/>
+      <path d="M9 13Q27 17 34 40M38 11Q27 17 15 41" fill="none" stroke="#cf684d" stroke-width="7"/>
+      <path d="M8 17Q23 29 43 24" fill="none" stroke="#567e78" stroke-width="3"/>
+    </symbol>
+    <symbol id="mail-sandbox-art" viewBox="0 0 48 48">
+      <path d="M10 20C10 2 35 2 36 20" fill="none" stroke="#70533c" stroke-width="3.2"/>
+      <path d="M11 21L15 39Q24 44 33 39L37 21" fill="#64a399" stroke="#456a61" stroke-width="2"/>
+      <ellipse cx="24" cy="21" rx="14" ry="4.5" fill="#f3cc86" stroke="#456a61" stroke-width="2"/>
+      <path d="M27 20L35 6" stroke="#ab604d" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M33 7L36 3L40 6L36 10Z" fill="#dc8064"/>
+    </symbol>
+  </defs></svg>
+  <button id="mail-card" class="mail-card" type="button" hidden>
+    <span id="mail-glyph" aria-hidden="true"></span><svg viewBox="0 0 48 48" aria-hidden="true"><use id="mail-stamp"/></svg>
+  </button>
+  <button id="mail-recipient" class="mail-recipient" type="button" hidden></button>
+  <dialog id="mail-dialog" aria-labelledby="mail-title">
+    <form method="dialog" class="word-dialog-card">
+      <div class="dialog-heading"><h2 id="mail-title">Пригласить играть</h2><button class="dialog-close" value="close" aria-label="Закрыть">×</button></div>
+      <div class="mail-choices">
+        <button type="submit" value="ball"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#mail-ball-art"/></svg>В мяч</button>
+        <button type="submit" value="sandbox"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#mail-sandbox-art"/></svg>В песочницу</button>
+      </div>
+    </form>
+  </dialog>
+
+  <header class="topbar">
+    <div class="brand">
+      <button class="brand-mark menu-trigger" id="menu-open" type="button" title="Открыть меню" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="menu-dialog"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-home"/></svg></button>
+      <h1 class="sr-only">Буквенный луг</h1>
+    </div>
+    <!-- Детский HUD: крупные круглые кнопки-пиктограммы без видимого текста.
+         Смысл действия — в иконке, название — в aria-label. Взрослое меню
+         (гамбургер слева) остаётся текстовым родительским гейтом. -->
+    <div class="top-actions">
+      <span class="live-pill"><i></i> ЖИВОЙ ЛУГ</span>
+      <button class="icon-button child-button" id="alphabet-open" type="button" title="Добавить букву" aria-label="Добавить букву" aria-expanded="false" aria-pressed="false" aria-controls="alphabet-shelf"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-addLetter"/></svg></button>
+      <button class="icon-button child-button" id="word-open" type="button" title="Собрать слова" aria-label="Собрать слова" aria-haspopup="dialog" aria-controls="word-dialog"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-word"/></svg></button>
+      <button class="icon-button child-button" id="object-picker-open" type="button" title="Предметы луга" aria-label="Предметы луга" aria-expanded="false" aria-pressed="false" aria-controls="object-shelf"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-objects"/></svg></button>
+      <button class="icon-button child-button" id="skin-open" type="button" title="Облики букв" aria-label="Облики букв" aria-expanded="false" aria-pressed="false" aria-controls="skin-shelf"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-skin"/></svg></button>
+      <button class="icon-button child-button" id="arena-open" type="button" title="Выбрать арену" aria-label="Выбрать арену" aria-haspopup="dialog" aria-controls="arena-dialog"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-arena"/></svg></button>
+      <button class="icon-button child-button" id="reset-view" type="button" title="Сбросить вид" aria-label="Сбросить вид"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-resetView"/></svg></button>
+      <button class="icon-button child-button" id="toggle-motion" type="button" title="Пауза" aria-label="Пауза" aria-pressed="false"><svg class="paint-icon pause-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-pause"/></svg><svg class="paint-icon play-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-play"/></svg></button>
+    </div>
+  </header>
+
+  <section id="word-status" class="word-status" aria-label="Текущее собранное слово" hidden>
+    <span>СОБРАНО</span><strong id="current-word">«буква»</strong>
+    <button id="disperse-word" class="status-icon" type="button" title="Разойтись" aria-label="Разойтись">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 5 5m0 0v4m0-4h4M12 12l7-7m0 0v4m0-4h-4M12 12l-7 7m0 0h4m-4 0v-4M12 12l7 7m0 0h-4m4 0v-4"/></svg>
+    </button>
+  </section>
+
+  <section class="scene-title">
+    <span>ЗАМЕТКИ С ЛУГА · 001</span>
+  </section>
+
+  <!-- Нижняя подсказка: полоска жестовых пиктограмм без слов «колесо/мышь».
+       Автоскрытие после первых взаимодействий (main.js). -->
+  <div class="hint" aria-hidden="true">
+    <span class="gesture" title="Коснись — реакция"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3"/><path d="M6 15a6 6 0 0 0 12 0M4 18.5a9 9 0 0 0 16 0"/></svg></span>
+    <span class="gesture" title="Тяни — перенос"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="3"/><path d="M12 12h8"/><path d="m17 9 3 3-3 3"/></svg></span>
+    <span class="gesture" title="Два пальца — поворот и масштаб"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="2.4"/><circle cx="15" cy="12" r="2.4"/><path d="M4 12H2m20 0h-2"/><path d="m4 10-2 2 2 2m16-4 2 2-2 2"/></svg></span>
+  </div>
+  <p class="sr-only">Коснись буквы — она отреагирует. Тяни букву — перенесёшь. Два пальца — поворот и масштаб.</p>
+  <div class="counter" aria-live="polite"><strong id="letter-count">11</strong><span>БУКВ НА ЛУГУ</span></div>
+
+  <section id="selection-toolbar" class="selection-toolbar" aria-label="Действия с выбранной буквой" hidden>
+    <div class="selected-label"><span>ВЫБРАНО</span><strong id="letter-name">БУКВА «а»</strong><small id="letter-personality">любопытная · всё исследует</small></div>
+    <div class="toolbar-divider"></div>
+    <div class="motion-actions" role="group" aria-label="Действие буквы">
+      <button type="button" data-motion="idle" aria-pressed="false" title="Покой" aria-label="Покой"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-motionIdle"/></svg></button>
+      <button type="button" data-motion="graze" aria-pressed="false" title="Трава" aria-label="Трава"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-motionGraze"/></svg></button>
+      <button type="button" data-motion="walk" aria-pressed="false" title="Шаг" aria-label="Шаг"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-motionWalk"/></svg></button>
+      <button type="button" data-motion="jump" aria-pressed="false" title="Прыжок" aria-label="Прыжок"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-motionJump"/></svg></button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="object-actions">
+      <button type="button" id="rotate-letter" title="Повернуть" aria-label="Повернуть"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-rotate"/></svg></button>
+      <button type="button" id="duplicate-letter" title="Копировать" aria-label="Копировать"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-copy"/></svg></button>
+      <button type="button" id="delete-letter" class="danger" title="Удалить" aria-label="Удалить"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-delete"/></svg></button>
+    </div>
+  </section>
+
+  <section id="object-toolbar" class="selection-toolbar object-toolbar" aria-label="Действия с выбранным предметом" hidden>
+    <div class="selected-label"><span>ВЫБРАНО</span><strong id="object-name">РОМАШКА</strong><small id="object-note">предмет луга</small></div>
+    <div class="toolbar-divider"></div>
+    <div class="object-actions">
+      <button type="button" id="rotate-object" title="Повернуть" aria-label="Повернуть"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-rotate"/></svg></button>
+      <button type="button" id="delete-object" class="danger" title="Убрать" aria-label="Убрать"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-delete"/></svg></button>
+    </div>
+  </section>
+
+  <section id="object-shelf" class="object-shelf" aria-label="Полка предметов луга" hidden>
+    <div class="shelf-heading">
+      <span>ПРЕДМЕТЫ ЛУГА</span>
+      <button class="dialog-close shelf-close" id="object-shelf-close" type="button" title="Закрыть полку" aria-label="Закрыть полку">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="shelf-groups" role="group" aria-label="Группы предметов"></div>
+    <div class="shelf-variants" role="group" aria-label="Предметы выбранной группы"></div>
+    <p id="object-shelf-hint" class="shelf-hint">Выбери предмет, затем коснись свободного места на лугу.</p>
+  </section>
+
+  <section id="alphabet-shelf" class="object-shelf alphabet-shelf" aria-label="Полка букв алфавита" hidden>
+    <div class="shelf-heading">
+      <span>ДОБАВИТЬ БУКВУ</span>
+      <button class="dialog-close shelf-close" id="alphabet-shelf-close" type="button" title="Закрыть алфавит" aria-label="Закрыть алфавит">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="alphabet-letters" role="group" aria-label="Буквы алфавита"></div>
+    <p class="shelf-hint">Коснись буквы — она появится на лугу.</p>
+  </section>
+
+  <section id="skin-shelf" class="object-shelf skin-shelf" aria-label="Полка обликов букв" hidden>
+    <div class="shelf-heading">
+      <span>ОБЛИКИ БУКВ</span>
+      <button class="dialog-close shelf-close" id="skin-shelf-close" type="button" title="Закрыть полку" aria-label="Закрыть полку обликов">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="skin-options" role="group" aria-label="Облики букв"></div>
+    <p id="skin-shelf-hint" class="shelf-hint">Выбери облик — все буквы сцены переоденутся.</p>
+  </section>
+
+  <dialog id="start-dialog" aria-labelledby="start-dialog-title">
+    <section class="cover-page">
+      <h2 class="cover-title" id="start-dialog-title">Буквенный <em>луг</em></h2>
+      <div class="cover-picture"><img src="./src/assets/interface/cover.webp" width="1572" height="1055" alt="Красная а, синяя б и жёлтая о играют в мяч среди ромашек." fetchpriority="high"></div>
+      <div class="cover-controls">
+        <div class="cover-label" id="start-language-label">Выбери алфавит</div>
+        <div class="start-alphabet-options" role="group" aria-labelledby="start-language-label">
+          <button type="button" data-start-alphabet="ru" aria-pressed="true" aria-label="Русский алфавит"><span class="start-letters">а б в</span><strong>Русский</strong></button>
+          <button type="button" data-start-alphabet="en" aria-pressed="false" aria-label="Английский алфавит"><span class="start-letters" lang="en">a b c</span><strong lang="en">English</strong></button>
+          <button type="button" data-start-alphabet="el" aria-pressed="false" aria-label="Греческий алфавит"><span class="start-letters" lang="el">α β γ</span><strong lang="el">Ελληνικά</strong></button>
+        </div>
+        <p id="cover-change-note" class="menu-note" hidden>С другим алфавитом этот двор начнётся заново.</p>
+        <button id="start-play" class="start-play" type="button" aria-label="Начать игру"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-play"/></svg><span>Играть</span></button>
+      </div>
+    </section>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-dialog-title">
+    <section class="meadow-menu">
+      <header class="menu-banner">
+        <img src="./src/assets/interface/menu.webp" width="920" height="514" alt="">
+        <h2 id="menu-dialog-title">Меню</h2>
+        <button class="dialog-close" id="menu-close" type="button" title="Закрыть" aria-label="Закрыть меню">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="menu-columns">
+        <section class="menu-games" aria-labelledby="menu-games-title">
+          <h3 id="menu-games-title">Во что поиграем?</h3>
+          <div class="menu-tiles">
+            <button type="button" data-menu-target="alphabet-open"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-addLetter"/></svg><span>Буквы</span></button>
+            <button type="button" data-menu-target="word-open" id="menu-word"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-word"/></svg><span>Слова</span></button>
+            <button type="button" id="menu-mail"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-mail"/></svg><span>Почта</span></button>
+            <button type="button" data-menu-target="arena-open"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-arena"/></svg><span>Арены</span></button>
+            <button type="button" data-menu-target="object-picker-open"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-objects"/></svg><span>Предметы</span></button>
+            <button type="button" data-menu-target="skin-open"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-skin"/></svg><span>Наряды</span></button>
+          </div>
+          <button class="menu-cover-link" type="button" id="menu-cover"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-home"/></svg><span>На обложку</span></button>
+        </section>
+        <section class="menu-settings" aria-label="Настройки игры">
+          <h3 id="menu-language-label">Алфавит</h3>
+          <div class="alphabet-options" role="group" aria-labelledby="menu-language-label">
+            <button type="button" data-alphabet="ru" aria-label="Русский алфавит" aria-pressed="true"><b>а б в</b><span>Русский</span></button>
+            <button type="button" data-alphabet="en" aria-label="Английский алфавит" aria-pressed="false"><b lang="en">a b c</b><span lang="en">English</span></button>
+            <button type="button" data-alphabet="el" aria-label="Греческий алфавит" aria-pressed="false"><b lang="el">α β γ</b><span lang="el">Ελληνικά</span></button>
+          </div>
+          <p class="menu-note">Смена алфавита начинает этот двор заново.</p>
+          <h3 id="menu-sound-label">Звук</h3>
+          <div class="sound-toggles" role="group" aria-labelledby="menu-sound-label">
+            <label class="sound-toggle"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-sound"/></svg><span>Эффекты</span><input type="checkbox" id="sound-sfx" checked></label>
+            <label class="sound-toggle"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-music"/></svg><span>Музыка и фон</span><input type="checkbox" id="sound-music"></label>
+            <label class="sound-toggle"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-voice"/></svg><span>Голос букв</span><input type="checkbox" id="sound-voice"></label>
+          </div>
+          <label class="sound-volume" for="sound-volume"><svg class="paint-icon" viewBox="0 0 160 160" aria-hidden="true"><use href="#paint-volume"/></svg><span>Громкость</span><input type="range" id="sound-volume" min="0" max="100" step="1" value="70"></label>
+          <p class="menu-note" id="voice-language-note">Озвучены русские буквы.</p>
+          <button id="menu-reset" class="menu-reset" type="button">Сбросить луг</button>
+        </section>
+      </div>
+    </section>
+  </dialog>
+
+  <dialog id="arena-dialog" aria-labelledby="arena-dialog-title">
+    <section class="word-dialog-card">
+      <div class="dialog-heading">
+        <div><span>ДРУГИЕ АРЕНЫ</span><h2 id="arena-dialog-title">Выбрать локацию</h2></div>
+        <button class="dialog-close" id="arena-close" type="button" title="Закрыть" aria-label="Закрыть выбор локации">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="dialog-copy">Те же буквы и управление, своё окружение и своя сохранённая сцена. Локации открыты свободно.</p>
+      <div id="arena-cards" class="arena-cards" role="group" aria-label="Локации"></div>
+    </section>
+  </dialog>
+
+  <dialog id="word-dialog" aria-labelledby="word-dialog-title">
+    <section class="word-dialog-card">
+      <div class="dialog-heading">
+        <div><span>СЛОВА ИЗ БУКВ</span><h2 id="word-dialog-title">Собрать слова</h2></div>
+        <button class="dialog-close" id="word-close" type="button" title="Закрыть" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="dialog-copy">Выберите готовый вариант или напишите фразу. Недостающие буквы придут на луг.</p>
+      <div id="preset-words" class="preset-words" role="group" aria-label="Готовые слова и фразы"></div>
+      <form id="custom-word-form" novalidate>
+        <label for="custom-word">Свои слова</label>
+        <div class="custom-word-row">
+          <textarea id="custom-word" name="word" rows="2" maxlength="48" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="например, солнце и тишина" aria-describedby="custom-word-hint custom-word-error" aria-invalid="false"></textarea>
+          <button class="primary-button" type="submit">Собрать</button>
+        </div>
+        <p id="custom-word-hint" class="form-hint">До 24 букв, 6 слов и 3 строк. Enter — новая строка, Ctrl+Enter — собрать.</p>
+        <p id="custom-word-error" class="form-error" role="alert"></p>
+      </form>
+    </section>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="loading" class="loading" role="status"><div class="loading-mark"></div><p>Выращиваем буквенный луг…</p></div>
+  <noscript><div class="no-script">Для интерактивного луга нужен JavaScript.</div></noscript>
+  <script>
+    window.addEventListener('error', function () {
+      if (window.__SCENE_READY__) return;
+      var loading = document.getElementById('loading');
+      if (!loading) return;
+      loading.classList.add('failed');
+      var message = loading.querySelector('p');
+      if (message) message.textContent = 'Не удалось запустить 3D-сцену. Проверьте поддержку WebGL и обновите страницу.';
+    });
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

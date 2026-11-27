@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cde8ef"/>
+      <stop offset="1" stop-color="#f4efd9"/>
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8d78d"/>
+      <stop offset="1" stop-color="#789c62"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#sky)"/>
+  <circle cx="770" cy="260" r="92" fill="#fff1ad" opacity="0.9"/>
+  <path d="M32 665 Q230 525 445 655 T992 620 V992 H32Z" fill="#a7c983"/>
+  <path d="M32 760 Q270 600 530 735 T992 690 V992 H32Z" fill="url(#grass)"/>
+  <g fill="none" stroke="#6e9158" stroke-width="18" stroke-linecap="round" opacity="0.75">
+    <path d="M180 820q-5-70-42-105M180 820q15-76 63-110M815 850q-8-62-45-96M815 850q19-66 57-91"/>
+  </g>
+  <text x="512" y="690" text-anchor="middle" font-family="Arial, sans-serif" font-size="570" font-weight="700" fill="#fffdf3" stroke="#59784f" stroke-width="14" paint-order="stroke">а</text>
+  <text x="512" y="875" text-anchor="middle" font-family="Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="12" fill="#36523b">ЛУГ</text>
+</svg>

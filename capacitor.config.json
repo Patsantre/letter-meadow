@@ -1,0 +1,9 @@
+{
+  "appId": "com.abckids.lettermeadow",
+  "appName": "Буквенный луг",
+  "webDir": "dist",
+  "backgroundColor": "#f3f0e7",
+  "android": {
+    "allowMixedContent": false
+  }
+}
